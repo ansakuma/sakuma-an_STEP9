@@ -16,13 +16,13 @@ class UpdateAccountRequest extends FormRequest
     public function rules(): array
     {
         // 💡 これで Auth::id() の赤線も、上部の Auth の赤線も両方消えます！
-        $userId = $this->route('user_id') ?? Auth::id();
+        $user_id = $this->route('user_id') ?? Auth::id();
 
         return [
             'name'       => ['required', 'string', 'max:50'],
             'name_kanji' => ['required', 'string', 'max:50'],
             'name_kana'  => ['required', 'string', 'max:50', 'regex:/^[ア-ンヴー─々〆〤ヶ]+$/u'],
-            'email'      => ['required', 'string', 'email', 'max:100', Rule::unique('users', 'email')->ignore($userId)],
+            'email'      => ['required', 'string', 'email', 'max:100', Rule::unique('users', 'email')->ignore($user_id)],
         ];
     }
 

@@ -1,11 +1,6 @@
-<!DOCTYPE html>
-<html lang="ja">
-<head>
-    <meta charset="UTF-8">
-    <title>出品商品を新規登録</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-</head>
-<body class="bg-gray-50 p-8">
+@extends('layouts.app')
+
+@section('content')
     <div class="max-w-md mx-auto bg-white p-8 rounded-lg shadow">
         
         <h1 class="text-2xl font-bold text-gray-800 mb-6">商品を新規登録</h1>
@@ -54,14 +49,13 @@
 
             <div class="flex items-center gap-4 pt-4">
                 <a href="/mypage/{{ $user->id }}" class="w-1/4 text-center bg-gray-400 text-white font-bold py-2.5 rounded hover:bg-gray-300 transition duration-200 block">
-                戻る
+                    戻る
                 </a>
     
                 <button type="submit" class="w-1/4 bg-indigo-600 text-white font-bold py-2.5 rounded hover:bg-indigo-700 transition duration-200">
-                登録
+                    登録
                 </button>
             </div>
         </form>
     </div>
-</body>
-</html>
+@endsection

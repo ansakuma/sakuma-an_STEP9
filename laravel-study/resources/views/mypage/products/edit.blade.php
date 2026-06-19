@@ -1,19 +1,15 @@
-<!DOCTYPE html> 
-<html lang="ja">
-<head>
-    <meta charset="UTF-8">
-    <title>出品商品編集</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-</head>
-<body class="bg-gray-50 p-8">
+@extends('layouts.app')
 
+@section('content')
     <div class="max-w-md mx-auto bg-white p-8 rounded-lg shadow">
         <h1 class="text-2xl font-bold text-gray-800 mb-6">出品商品を編集</h1>
+        
         <form action="/mypage/{{ $product->user_id }}/products/{{ $product->id }}/update" method="POST" enctype="multipart/form-data" class="space-y-4">
             @csrf
             @method('PUT')
+            
             <div>
-                <label class="block text-sm font-semibold text-gray-600 mb-1">商品名</label>
+                <label class="block text-sm font-semibold text-gray-600 mb-1">商品name</label>
                 <input type="text" name="product_name" value="{{ old('product_name', $product->product_name) }}" required class="w-full border border-gray-300 rounded px-3 py-2">
             </div>
 
@@ -49,16 +45,14 @@
             </div>
             
             <div class="flex items-center gap-3 mt-6">
-                <a href="/mypage/{{ $product->user_id }}/products/{{ $product->id }}" class="bg-gray-600 text-white px-4 py-1 text-sm rounded hover:bg-gray-300 transition ">
+                <a href="/mypage/{{ $product->user_id }}/products/{{ $product->id }}" class="bg-gray-600 text-white px-4 py-2 text-sm font-medium rounded hover:bg-gray-500 transition shadow-sm">
                     戻る
                 </a>
 
-                <button type="submit" class="bg-indigo-600 text-white px-4 py-1 text-sm rounded hover:bg-indigo-700 transition duration-200">
+                <button type="submit" class="bg-indigo-600 text-white px-4 py-2 text-sm font-medium rounded hover:bg-indigo-700 transition duration-200 shadow-sm">
                     更新する！
                 </button>
-            </div> </form>
-
+            </div> 
+        </form>
     </div>
-
-</body>
-</html>
+@endsection

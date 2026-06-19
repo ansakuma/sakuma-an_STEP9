@@ -1,12 +1,6 @@
-<!DOCTYPE html>
-<html lang="ja">
-<head>
-    <meta charset="UTF-8">
-    <title>購入画面</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-</head>
-<body class="bg-gray-50 p-8">
+@extends('layouts.app')
 
+@section('content')
     <div class="max-w-2xl mx-auto bg-white p-8 rounded-lg shadow-sm">
         <h1 class="text-4xl font-bold mb-8 text-gray-800">購入画面</h1>
 
@@ -62,13 +56,4 @@
             </div>
         </form>
     </div>
-
-    <script>
-    function confirmPurchase() {
-        // 仕様書の「購入確認モーダルが表示される」をブラウザの確認ダイアログで再現
-        return confirm('本当に購入しますか？');
-    }
-    </script>
-
-</body>
-</html>
+@endsection

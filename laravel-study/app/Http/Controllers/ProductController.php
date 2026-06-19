@@ -13,56 +13,36 @@ class ProductController extends Controller
     // 🔍 1. 商品一覧 ＆ トリプル検索
     public function index(Request $request)
     {
-        // 画面の入力欄から「商品名」「最低価格」「最高価格」をそれぞれ受け取る
         $search = $request->input('search');
-        $minPrice = $request->input('min_price');
-        $maxPrice = $request->input('max_price');
+        $min_price = $request->input('min_price');
+        $max_price = $request->input('max_price');
 
-        // データベースへの注文書（クエリ）を準備
-        $query = Product::query();
+        // 💡 Modelの scopeSearchProducts を呼び出す！
+        $products = Product::searchProducts($search, $min_price, $max_price)->get();
 
-        // 💡 【追加ルール】ログイン中なら、自分以外の出品商品に絞り込む（ゲストなら全表示）
-        if (Auth::check()) {
-            $query->where('user_id', '!=', Auth::id());
+        // 💡 【追加】もしJavaScriptからの非同期（Ajax）通信だったら、データだけをJSONで返す！
+        if ($request->ajax()) {
+            return response()->json([
+                'products' => $products
+            ]);
         }
 
-        // 【条件①】もし商品名が入力されていたら（部分一致検索）
-        if (!empty($search)) {
-            $query->where('product_name', 'LIKE', '%' . $search . '%');
-        }
-
-        // 【条件②】もし最低価格が入力されていたら（それ以上の価格）
-        if (!empty($minPrice)) {
-            $query->where('price', '>=', $minPrice);
-        }
-
-        // 【条件③】もし最高価格が入力されていたら（それ以下の価格）
-        if (!empty($maxPrice)) {
-            $query->where('price', '<=', $maxPrice);
-        }
-
-        // 確定した条件でデータを取得
-        $products = $query->get();
-
-        // 画面にデータを渡す
         return view('products.index', compact('products'));
     }
+    
 
+    // 📄 2. 商品詳細画面
     // 📄 2. 商品詳細画面
     public function show($id)
     {
         $product = Product::findOrFail($id);
-        // ログイン中のユーザーがこの商品をいいねしているかチェック
         
-        $isLiked = DB::table('likes')
-            ->where('product_id', $id)
-            ->where('user_id', Auth::id())
-            ->exists(); // 存在すれば true、なければ false
-        
+        // 💡 すでにModelにある likedBy メソッドを呼び出すだけ！
+        // ログイン中のユーザー情報をそのまま渡します（未ログインなら null）
+        $is_liked = $product->likedBy(Auth::user());
 
-        // 💡 compactに 'isLiked' を追加して画面に渡す
-        return view('products.show', compact('product', 'isLiked'));
-    }  
+        return view('products.show', compact('product', 'is_liked'));
+    }
 
     public function purchase($id)
     {
@@ -76,7 +56,6 @@ class ProductController extends Controller
 
     public function buy(Request $request, $id)
     {
-        //dd(Auth::id());
         // 1. 入力された数量のバリデーション（チェック）
         $request->validate([
             'quantity' => 'required|integer|min:1',
@@ -91,59 +70,49 @@ class ProductController extends Controller
             return redirect()->back()->with('error', '在庫が足りません。');
         }
 
-        // 3. データベースの処理（トランザクション開始）2つで1つの処理
-        DB::transaction(function () use ($product, $quantity) {
-            
-            // ① sales テーブルにデータを登録する（sales.quantityに登録）
-            // ※モデルがない場合は DB::table('sales')->insert(...) でもOKです
-            DB::table('sales')->insert([
-                'product_id' => $product->id,
-                'quantity' => $quantity,
-                'user_id'    =>Auth::id(),  //ログイン中のユーザーIDを入れます
-                'created_at' => now(),
-                'updated_at' => now(),
-            ]);
-
-            // ② 入力された数量分、products.stock を減らすdecrementは引き算
-            $product->decrement('stock', $quantity);
-        });
+        // 💡 3. データベースの面倒な処理は、Modelの purchase メソッドに丸投げ！
+        $product->purchase($quantity);
 
         // 4. 仕様書通り「商品一覧画面（index）」にリダイレクト（遷移）する
         return redirect()->route('products.index')->with('success', '購入が完了しました！');
     }
 
-
-        public function toggleLike($id)
+    public function toggleLike($id)
     {
-        $userId = Auth::id();// ログイン中、またはテスト用ダミーID(1)
+        // 対象の商品を取得
+        $product = Product::findOrFail($id);
+        
+        // 💡 Modelに作った toggleLikeBy メソッドにログインユーザーIDを渡して丸投げ！
+        $liked = $product->toggleLikeBy(Auth::id());
 
-        // likes テーブルの「product_id」を探す
-        $alreadyLiked = DB::table('likes')
-            ->where('product_id', $id)
-            ->where('user_id', $userId)
-            ->first();
-
-        if (!$alreadyLiked) {
-            // まだいいねしてなければ登録（product_id を保存）
-            DB::table('likes')->insert([
-                'product_id' => $id,
-                'user_id' => $userId,
-                'created_at' => now(),
-                'updated_at' => now(),
-            ]);
-            $liked = true;
-        } else {
-            // すでにいいねしてれば削除
-            DB::table('likes')
-                ->where('product_id', $id)
-                ->where('user_id', $userId)
-                ->delete();
-            $liked = false;
-        }
-
+        // 画面（JavaScript）へ結果を返す
         return response()->json([
             'liked' => $liked,
         ]);
     }
 
-} // 💡クラスの閉じカッコ。すべてのメソッドはこの内側に収める必要があります！
+
+    // 📦 Postman確認用のAPIパターン購入処理
+    public function apiBuy(Request $request, $id)
+    {
+        $request->validate([
+            'quantity' => 'required|integer|min:1',
+        ]);
+
+        $product = Product::findOrFail($id);
+        $quantity = $request->input('quantity');
+
+        if ($product->stock < $quantity) {
+            return response()->json(['error' => '在庫が足りません。'], 400);
+        }
+
+        $product->purchase($quantity);
+
+        return response()->json([
+            'success' => true,
+            'message' => '購入が完了しました！',
+            'product_name' => $product->product_name,
+            'remaining_stock' => $product->stock
+        ], 200);
+    }
+} // 💡クラスの閉じカッコ。

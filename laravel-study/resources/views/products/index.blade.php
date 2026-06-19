@@ -15,7 +15,7 @@
     </div>
     
     @endif
-        <form action="/products" method="GET" class="flex items-center gap-4 mb-8 justify-center">
+        <form id="search-form" action="/products" method="GET" class="flex items-center gap-4 mb-8 justify-center">
             <input type="text" name="search" value="{{ request('search') }}" placeholder="商品名を入力" class="border border-gray-300 rounded px-4 py-2 w-64">
             <input type="number" name="min_price" value="{{ request('min_price') }}" placeholder="最低価格" class="border border-gray-300 rounded px-4 py-2 w-32">
             <span>〜</span>
@@ -34,7 +34,7 @@
                     <th class="pb-3"></th>
                 </tr>
             </thead>
-            <tbody>
+            <tbody id="product-list">
                 @foreach ($products as $product)
                     <tr class="border-b border-gray-100 hover:bg-gray-50">
                         <td class="py-4">{{ $product->id }}</td>

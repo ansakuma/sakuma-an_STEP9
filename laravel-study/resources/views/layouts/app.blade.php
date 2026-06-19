@@ -4,8 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>@yield('title', 'Cytech EC')</title>
-    
-    <script src="https://cdn.tailwindcss.com"></script>
+    <meta name="csrf-token" content="{{ csrf_token() }}"> 
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 {{-- 💡 bodyタグに flex や flex-row、items-center などが入っていると横並びになってしまうので、シンプルな指定に直します --}}
 <body class="bg-gray-50 text-gray-900 font-sans antialiased">

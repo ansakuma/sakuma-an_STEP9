@@ -17,11 +17,14 @@ class MypageController extends Controller
         $user = User::findOrFail($user_id);
 
         // 出品した商品を取得する
-        $my_products = Product::where('user_id', '=', $user_id)->get();
+        $my_products = Product::where('user_id', '=', $user_id)
+            ->orderBy('id', 'asc')//追加
+            ->get();
 
         //　購入した商品を取得する
         $sales = Sale::with('product')
             ->where('user_id', $user_id)
+            ->orderBy('id', 'asc')//追加
             ->get();
         
         // `products/mypage.blade.php` を表示する
